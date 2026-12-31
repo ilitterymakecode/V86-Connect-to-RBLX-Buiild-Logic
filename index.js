@@ -19,7 +19,6 @@ let statusMessage = 'Booting Windows 95...';
         '--no-sandbox',
         '--disable-setuid-sandbox',
         '--disable-dev-shm-usage',
-        '--single-process'
       ]
     });
 
