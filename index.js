@@ -19,6 +19,7 @@ let statusMessage = 'Booting Windows 95...';
         '--no-sandbox',
         '--disable-setuid-sandbox',
         '--disable-dev-shm-usage',
+        '--disable-gpu'
       ]
     });
 
@@ -58,17 +59,7 @@ let statusMessage = 'Booting Windows 95...';
   }
 })();
 
-// Endpoint for Build Logic HTTP Transmitter (GET)
-app.get('/frame', (req, res) => {
-  res.json({
-    status: statusMessage,
-    width: 16,
-    height: 16,
-    pixels: latestPixels
-  });
-});
-
-// Endpoint for Keyboard Input (GET or POST)
+// 1. Endpoint for Keyboard Input (GET or POST)
 app.all('/key', async (req, res) => {
   const key = req.body.key || req.query.key;
   if (!browserPage) return res.status(503).send('Emulator still starting');
@@ -82,7 +73,7 @@ app.all('/key', async (req, res) => {
   }
 });
 
-// Simple Web Keyboard Controller (Open this in your browser to type)
+// 2. Web Keyboard Controller (Open this in your own browser to type)
 app.get('/controller', (req, res) => {
   res.send(`
     <html>
@@ -103,6 +94,16 @@ app.get('/controller', (req, res) => {
       </body>
     </html>
   `);
+});
+
+// 3. Catch-all route: ANY other path or GET/POST returns the frame (prevents HTTP 404s)
+app.all('*', (req, res) => {
+  res.json({
+    status: statusMessage,
+    width: 16,
+    height: 16,
+    pixels: latestPixels
+  });
 });
 
 const PORT = process.env.PORT || 3000;
